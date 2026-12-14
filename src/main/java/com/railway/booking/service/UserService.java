@@ -1,9 +1,14 @@
+
 package com.railway.booking.service;
 
 import com.railway.booking.entity.User;
 import com.railway.booking.repository.UserRepository;
+import com.railway.booking.repository.BookingRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 
@@ -11,14 +16,30 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final BookingRepository bookingRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    // Constructor
-    public UserService(UserRepository userRepository) {
+    public UserService(
+            UserRepository userRepository,
+            BookingRepository bookingRepository,
+            PasswordEncoder passwordEncoder) {
+
         this.userRepository = userRepository;
+        this.bookingRepository = bookingRepository;
+        this.passwordEncoder = passwordEncoder;
     }
-
     // Add User
     public User addUser(User user) {
+
+        if (userRepository.existsByEmail(user.getEmail())) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Email already exists"
+            );
+        }
+
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
         return userRepository.save(user);
     }
 
@@ -29,33 +50,65 @@ public class UserService {
 
     // Get User By ID
     public User getUserById(Integer userId) {
-        return userRepository.findById(userId).orElse(null);
+
+         return userRepository.findById(userId)
+            .orElseThrow(() -> new ResponseStatusException(
+               HttpStatus.NOT_FOUND,
+              "User ID does not exist"
+            ));
     }
 
     // Delete User
     public void deleteUser(Integer userId) {
+
+        if (!userRepository.existsById(userId)) {
+            throw new ResponseStatusException(
+               HttpStatus.NOT_FOUND,
+               "User ID does not exist"
+            );
+        }
+
+        if (bookingRepository.existsByUserId(userId)) {
+            throw new ResponseStatusException(
+               HttpStatus.BAD_REQUEST,
+              "Cannot delete a user who has booking records"
+            );
+        }
+
         userRepository.deleteById(userId);
     }
 
-    // Update User
-    public User updateUser(Integer userId, User updatedUser) {
+   // Update User
+   public User updateUser(Integer userId, User updatedUser) {
 
+          User existingUser = userRepository.findById(userId)
+              .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+               "User ID does not exist"
+            ));
 
-           User existingUser = userRepository.findById(userId).orElse(null);
+        if (userRepository.existsByEmailAndUserIdNot(
+              updatedUser.getEmail(), userId)) {
 
+                throw new ResponseStatusException(
+                  HttpStatus.CONFLICT,
+                 "Email already exists"
+           );
+        }
 
-            if (existingUser != null) {
-                 existingUser.setName(updatedUser.getName());
-                 existingUser.setEmail(updatedUser.getEmail());
-                 existingUser.setPhone(updatedUser.getPhone());
-                 existingUser.setPassword(updatedUser.getPassword());
+            existingUser.setName(updatedUser.getName());
+            existingUser.setEmail(updatedUser.getEmail());
+            existingUser.setPhone(updatedUser.getPhone());
 
+    // Update password only if a new password is provided
+        if (updatedUser.getPassword() != null
+            && !updatedUser.getPassword().isBlank()) {
 
-                 return userRepository.save(existingUser);
+             existingUser.setPassword(
+             passwordEncoder.encode(updatedUser.getPassword())
+            );
+        }
 
-                }
-
-
-         return null;
+         return userRepository.save(existingUser);
     }
 }

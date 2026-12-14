@@ -1,10 +1,17 @@
 
 package com.railway.booking.entity;
 
+import com.railway.booking.validation.OnCreate;
+import com.railway.booking.validation.OnUpdate;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class User {
@@ -13,12 +20,26 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer userId;
 
+        @NotBlank(message = "Name is required")
     private String name;
+
+    @NotBlank(message = "Email is required")
+    @Email(message = "Please enter a valid email address")
     private String email;
+
+    @NotBlank(message = "Phone number is required")
+    @Pattern(regexp = "^[0-9]{10}$",
+             message = "Phone number must contain exactly 10 digits")
     private String phone;
+
+   @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+   @NotBlank(message = "Password is required", groups = OnCreate.class)
+   @Size(
+        min = 6,
+        message = "Password must contain at least 6 characters",
+        groups = {OnCreate.class, OnUpdate.class}
+    )
     private String password;
-
-
     // Default constructor
     public User() {
     }

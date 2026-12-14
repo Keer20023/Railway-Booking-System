@@ -1,9 +1,17 @@
+
 package com.railway.booking.controller;
 
 import com.railway.booking.entity.User;
 import com.railway.booking.service.UserService;
+import com.railway.booking.validation.OnCreate;
+import com.railway.booking.validation.OnUpdate;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import jakarta.validation.groups.Default;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 
@@ -21,31 +29,41 @@ public class UserController {
 
     // Add User
     @PostMapping
-    public User addUser(@RequestBody User user) {
-        return userService.addUser(user);
+    public ResponseEntity<User> addUser(
+            @RequestBody
+            @Validated({OnCreate.class, Default.class}) User user) {
+
+        User savedUser = userService.addUser(user);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
     }
 
     // Get All Users
     @GetMapping
-    public List<User> getAllUsers() {
-        return userService.getAllUsers();
+    public ResponseEntity<List<User>> getAllUsers() {
+        return ResponseEntity.ok(userService.getAllUsers());
     }
 
     // Get User By ID
     @GetMapping("/{id}")
-    public User getUserById(@PathVariable Integer id) {
-        return userService.getUserById(id);
+    public ResponseEntity<User> getUserById(@PathVariable Integer id) {
+        return ResponseEntity.ok(userService.getUserById(id));
     }
 
     // Delete User
     @DeleteMapping("/{id}")
-    public void deleteUser(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable Integer id) {
         userService.deleteUser(id);
+        return ResponseEntity.noContent().build();
     }
 
     // Update User
     @PutMapping("/{id}")
-    public User updateUser(@PathVariable Integer id, @RequestBody User user) {
-         return userService.updateUser(id, user);
+    public ResponseEntity<User> updateUser(
+            @PathVariable Integer id,
+            @RequestBody
+            @Validated({OnUpdate.class, Default.class}) User user) {
+
+        return ResponseEntity.ok(userService.updateUser(id, user));
     }
 }

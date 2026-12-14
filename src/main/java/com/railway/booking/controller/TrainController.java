@@ -5,6 +5,7 @@ import com.railway.booking.service.TrainService;
 
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -21,7 +22,7 @@ public class TrainController {
 
     // Add Train
     @PostMapping
-    public Train addTrain(@RequestBody Train train) {
+    public Train addTrain(@Valid @RequestBody Train train) {
         return trainService.addTrain(train);
     }
 
@@ -44,7 +45,7 @@ public class TrainController {
     }
         // Update Train
     @PutMapping("/{id}")
-    public Train updateTrain(@PathVariable Integer id, @RequestBody Train train) {
+    public Train updateTrain(@PathVariable Integer id,  @Valid @RequestBody Train train) {
         return trainService.updateTrain(id, train);
     }
 }

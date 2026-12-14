@@ -2,9 +2,11 @@ package com.railway.booking.controller;
 
 import com.railway.booking.entity.Booking;
 import com.railway.booking.service.BookingService;
+import com.railway.booking.dto.TicketResponse;
 
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -21,7 +23,7 @@ public class BookingController {
 
     // Add Booking
     @PostMapping
-    public Booking addBooking(@RequestBody Booking booking) {
+    public Booking addBooking(@Valid @RequestBody Booking booking) {
         return bookingService.addBooking(booking);
     }
 
@@ -42,9 +44,21 @@ public class BookingController {
     public void deleteBooking(@PathVariable Integer id) {
         bookingService.deleteBooking(id);
     }
+
+    // Cancel Booking
+   @PutMapping("/cancel/{id}")
+   public Booking cancelBooking(@PathVariable Integer id) {
+        return bookingService.cancelBooking(id);
+   }
     // Update Booking
     @PutMapping("/{id}")
-    public Booking updateBooking(@PathVariable Integer id, @RequestBody Booking booking) {
+    public Booking updateBooking(@PathVariable Integer id, @Valid @RequestBody Booking booking) {
         return bookingService.updateBooking(id, booking);
+    }
+
+    // Get Complete Ticket Details
+    @GetMapping("/{id}/ticket")
+    public TicketResponse getTicketById(@PathVariable Integer id) {
+       return bookingService.getTicketById(id);
     }
 }

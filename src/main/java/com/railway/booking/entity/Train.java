@@ -4,6 +4,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Min;
 
 @Entity
 public class Train {
@@ -12,13 +15,29 @@ public class Train {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer trainId;
 
+        @NotBlank(message = "Train number is required")
     private String trainNumber;
+
+    @NotBlank(message = "Train name is required")
     private String trainName;
+
+    @NotBlank(message = "Source is required")
     private String source;
+
+    @NotBlank(message = "Destination is required")
     private String destination;
+
+    @NotBlank(message = "Departure time is required")
     private String departureTime;
+
+    @NotBlank(message = "Arrival time is required")
     private String arrivalTime;
+
+    @NotNull(message = "Total seats are required")
+    @Min(value = 1, message = "Total seats must be at least 1")
     private Integer totalSeats;
+
+    private Integer availableSeats;
 
         // Default constructor
     public Train() {
@@ -38,6 +57,7 @@ public class Train {
         this.departureTime = departureTime;
         this.arrivalTime = arrivalTime;
         this.totalSeats = totalSeats;
+        this.availableSeats = totalSeats;
     }
 
         public Integer getTrainId() {
@@ -102,6 +122,14 @@ public class Train {
 
     public void setTotalSeats(Integer totalSeats) {
         this.totalSeats = totalSeats;
+    }
+
+    public Integer getAvailableSeats() {
+    return availableSeats;
+    }
+
+    public void setAvailableSeats(Integer availableSeats) {
+        this.availableSeats = availableSeats;
     }
 
 }

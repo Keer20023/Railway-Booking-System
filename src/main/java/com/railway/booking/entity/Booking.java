@@ -5,6 +5,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.PrePersist;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Min;
 
 import java.time.LocalDateTime;
 
@@ -15,15 +18,26 @@ public class Booking {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer bookingId;
 
+    @NotNull(message = "User ID is required")
     private Integer userId;
+
+    @NotNull(message = "Train ID is required")
     private Integer trainId;
 
+    @NotBlank(message = "Source is required")
     private String source;
+
+    @NotBlank(message = "Destination is required")
     private String destination;
 
+    @NotNull(message = "Journey date is required")
     private LocalDateTime journeyDate;
 
+    @NotBlank(message = "Seat class is required")
     private String seatClass;
+
+    @NotNull(message = "Number of seats is required")
+    @Min(value = 1, message = "Number of seats must be at least 1")
     private Integer numberOfSeats;
     private Double totalAmount;
 
@@ -143,10 +157,15 @@ public class Booking {
         this.bookedAt = bookedAt;
     }
 
-    // Automatically set booking date and time
+    // Automatically set booking date, time and default booking status
     @PrePersist
     public void setBookingTime() {
+
        this.bookedAt = LocalDateTime.now();
+
+        if (this.bookingStatus == null) {
+           this.bookingStatus = "CONFIRMED";
+        }
     }
 
 }
