@@ -391,6 +391,11 @@ public class BookingService {
         return bookingRepository.findAll();
     }
 
+    // Get Bookings By Passenger ID
+    public List<Booking> getBookingsByUserId(Integer userId) {
+        return bookingRepository.findByUserId(userId);
+    }
+
     // Get Booking By ID
     public Booking getBookingById(Integer bookingId) {
         return bookingRepository.findById(bookingId)
@@ -401,11 +406,19 @@ public class BookingService {
 
    // Cancel Booking
 @Transactional
-public Booking cancelBooking(Integer bookingId) {
+public Booking cancelBooking(Integer bookingId, Integer userId) {
 
     Booking booking = bookingRepository.findById(bookingId)
         .orElseThrow(() -> new ResponseStatusException(
             HttpStatus.NOT_FOUND, "Booking ID does not exist"));
+
+    // Verify booking belongs to the logged-in passenger
+    if (userId == null || !booking.getUserId().equals(userId)) {
+        throw new ResponseStatusException(
+           HttpStatus.FORBIDDEN,
+           "You are not authorized to cancel this booking"
+        );
+    }
 
     if ("CANCELLED".equalsIgnoreCase(booking.getBookingStatus())) {
         throw new ResponseStatusException(

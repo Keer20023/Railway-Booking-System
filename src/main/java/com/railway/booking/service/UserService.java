@@ -58,6 +58,23 @@ public class UserService {
             ));
     }
 
+    // Login User
+    public User loginUser(String email, String password) {
+
+        User user = userRepository.findByEmail(email);
+
+        if (user == null ||
+           !passwordEncoder.matches(password, user.getPassword())) {
+
+            throw new ResponseStatusException(
+               HttpStatus.UNAUTHORIZED,
+               "Invalid email or password"
+            );
+        }
+
+         return user;
+    }
+
     // Delete User
     public void deleteUser(Integer userId) {
 

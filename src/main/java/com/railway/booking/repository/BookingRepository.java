@@ -2,6 +2,7 @@ package com.railway.booking.repository;
 
 import com.railway.booking.entity.Booking;
 
+import java.util.List;
 import java.time.LocalDateTime;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -31,4 +32,6 @@ public interface BookingRepository extends JpaRepository<Booking, Integer> {
     boolean existsByTrainId(Integer trainId);
 
     boolean existsByUserId(Integer userId);
+
+    List<Booking> findByUserId(Integer userId);
 }

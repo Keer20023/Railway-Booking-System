@@ -14,6 +14,7 @@ import jakarta.validation.groups.Default;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
@@ -42,6 +43,19 @@ public class UserController {
     @GetMapping
     public ResponseEntity<List<User>> getAllUsers() {
         return ResponseEntity.ok(userService.getAllUsers());
+    }
+
+    // Login User
+    @PostMapping("/login")
+    public ResponseEntity<User> loginUser(
+        @RequestBody Map<String, String> loginDetails) {
+
+        String email = loginDetails.get("email");
+        String password = loginDetails.get("password");
+
+        User user = userService.loginUser(email, password);
+
+        return ResponseEntity.ok(user);
     }
 
     // Get User By ID

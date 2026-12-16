@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Railway Booking System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <h1>Railway Booking System</h1>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#search">Search Trains</a>
+            <a href="#booking">Book Tickets</a>
+            <a href="#myBookings">My Bookings</a>
+            <a href="#cancel">Cancel Booking</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <section id="home">
+            <h2>Welcome to Railway Booking System</h2>
+            <p>Search trains and book your tickets easily.</p>
+        </section>
+
+        <section id="search">
+            <h2>Search Trains</h2>
+
+            <form id="searchForm">
+                <input type="text" id="fromStation"
+                       placeholder="From Station" required>
+
+                <input type="text" id="toStation"
+                       placeholder="To Station" required>
+
+                <button type="submit">Search Trains</button>
+            </form>
+
+            <div id="searchResults"></div>
+        </section>
+
+        <section id="booking">
+            <h2>Book Tickets</h2>
+
+            <form id="bookingForm">
+
+                <input type="text" id="passengerName"
+                       placeholder="Passenger Name" required>
+
+                <input type="email" id="passengerEmail"
+                       placeholder="Email Address" required>
+
+                <input type="tel" id="passengerPhone"
+                       placeholder="10-digit Phone Number"
+                       pattern="[0-9]{10}" required>
+
+                <input type="password" id="passengerPassword"
+                       placeholder="Create Password (minimum 6 characters)"
+                       minlength="6" required>
+
+                <select id="trainSelect" required>
+                    <option value="">Select Train</option>
+                </select>
+
+                <input type="date" id="journeyDate" required>
+
+                <select id="seatClass" required>
+                    <option value="">Select Class</option>
+                    <option value="AC">AC</option>
+                    <option value="Sleeper">Sleeper</option>
+                    <option value="General">General</option>
+                </select>
+
+                <input type="number" id="numberOfSeats"
+                       placeholder="Number of Seats"
+                       min="1" value="1" required>
+
+                <button type="submit">Book Now</button>
+
+            </form>
+
+            <div id="bookingConfirmation"></div>
+        </section>
+        
+
+<!-- Passenger Login Section -->
+<section id="loginSection">
+    <h2>Passenger Login</h2>
+
+    <form id="loginForm">
+        <label for="loginEmail">Email:</label>
+        <input
+            type="email"
+            id="loginEmail"
+            required
+        >
+
+        <label for="loginPassword">Password:</label>
+        <input
+            type="password"
+            id="loginPassword"
+            required
+        >
+
+        <button type="submit">Login</button>
+        <button type="button" id="logoutButton" hidden>Logout</button>
+    </form>
+
+    <div id="loginMessage"></div>
+</section>
+
+        <section id="myBookings">
+            <h2>My Bookings</h2>
+            <div id="bookingsList"></div>
+        </section>
+
+        <section id="cancel">
+            <h2>Cancel Booking</h2>
+
+            <form id="cancelForm">
+                <input type="number" id="cancelBookingId"
+                       placeholder="Enter Booking ID" min="1" required>
+
+                <button type="submit">Cancel Booking</button>
+            </form>
+
+            <div id="cancelResult"></div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Railway Booking System</p>
+    </footer>
+    
+    <!-- Ticket Display -->
+<div id="ticketModal" class="ticket-modal" hidden>
+
+    <div class="ticket-content">
+
+        <h2>RAILWAY BOOKING SYSTEM</h2>
+        <h3>Electronic Reservation Ticket</h3>
+
+        <div id="ticketDetails"></div>
+
+        <div id="ticketQrCode"></div>
+
+        <p class="qr-caption">Scan QR Code for Booking Details</p>
+
+        <button type="button" id="printTicketButton">
+            Print Ticket
+        </button>
+        <button type="button" id="downloadTicketButton">
+           Download Ticket PDF
+        </button>
+
+        <button type="button" id="closeTicketButton">
+            Close Ticket
+        </button>
+
+    </div>
+
+</div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="app.js"></script>
+
+</body>
+</html>

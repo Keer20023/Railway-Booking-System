@@ -33,6 +33,15 @@ public class BookingController {
         return bookingService.getAllBookings();
     }
 
+
+    // Get Bookings By Passenger ID
+    @GetMapping("/user/{userId}")
+    public List<Booking> getBookingsByUserId(
+        @PathVariable Integer userId) {
+        return bookingService.getBookingsByUserId(userId);
+    }
+ 
+
     // Get Booking By ID
     @GetMapping("/{id}")
     public Booking getBookingById(@PathVariable Integer id) {
@@ -45,11 +54,14 @@ public class BookingController {
         bookingService.deleteBooking(id);
     }
 
-    // Cancel Booking
-   @PutMapping("/cancel/{id}")
-   public Booking cancelBooking(@PathVariable Integer id) {
-        return bookingService.cancelBooking(id);
-   }
+   // Cancel Booking
+   @PutMapping("/cancel/{id}/{userId}")
+   public Booking cancelBooking(
+        @PathVariable Integer id,
+        @PathVariable Integer userId) {
+
+        return bookingService.cancelBooking(id, userId);
+    }
     // Update Booking
     @PutMapping("/{id}")
     public Booking updateBooking(@PathVariable Integer id, @Valid @RequestBody Booking booking) {
