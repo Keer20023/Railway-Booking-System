@@ -331,88 +331,11 @@ async function loadMyBookings(userId) {
             const ticketButton = document.createElement("button");
             ticketButton.textContent = "View Ticket";
 
-           ticketButton.addEventListener("click", async function() {
+            ticketButton.addEventListener("click", function() {
+                openTicketModal(booking.bookingId);
+            });
 
-    try {
-        const response = await fetch(
-            `${API_URL}/bookings/${booking.bookingId}/ticket`
-        );
-
-        const ticket = await response.json();
-
-        if (!response.ok) {
-            throw new Error(
-                ticket.message || "Unable to load ticket"
-            );
-        }
-
-        const ticketDetails = document.getElementById("ticketDetails");
-
-        const bookingReference =
-        `RBS-${String(ticket.bookingId).padStart(6, "0")}`;
-
-        const journeyDate = new Date(ticket.journeyDate);
-
-        const formattedJourneyDate = new Intl.DateTimeFormat("en-IN", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true
-        }).format(journeyDate);
-
-       ticketDetails.innerHTML = `
-    <h3>Booking Reference: ${bookingReference}</h3>
-
-    <p><strong>Booking ID:</strong> ${ticket.bookingId}</p>
-    <p><strong>Passenger:</strong> ${ticket.passengerName}</p>
-    <p><strong>Email:</strong> ${ticket.passengerEmail}</p>
-
-    <hr>
-
-    <p><strong>Train:</strong> ${ticket.trainName}</p>
-    <p><strong>Train Number:</strong> ${ticket.trainNumber}</p>
-    <p><strong>Route:</strong> ${ticket.source} to ${ticket.destination}</p>
-    <p><strong>Journey Date:</strong> ${formattedJourneyDate}</p>
-
-    <hr>
-
-    <p><strong>Class:</strong> ${ticket.seatClass}</p>
-    <p><strong>Seats:</strong> ${ticket.numberOfSeats}</p>
-    <p><strong>Total Amount:</strong> ₹${ticket.totalAmount}</p>
-    <p><strong>Status:</strong> ${ticket.bookingStatus}</p>
-`;
-
-        // Generate QR Code for the ticket
-        const qrContainer = document.getElementById("ticketQrCode");
-
-        // Clear any previous QR code
-        qrContainer.innerHTML = "";
-
-        const qrData =
-             "Booking: " + bookingReference + "\n" +
-             "Passenger: " + ticket.passengerName + "\n" +
-             "Train: " + ticket.trainNumber + " - " + ticket.trainName + "\n" +
-             "Route: " + ticket.source + " to " + ticket.destination + "\n" +
-             "Date: " + formattedJourneyDate + "\n" +
-             "Seats: " + ticket.numberOfSeats + "\n" +
-             "Amount: Rs. " + ticket.totalAmount + "\n" +
-             "Status: " + ticket.bookingStatus;
-
-        new QRCode(qrContainer, {
-            text: qrData,
-            width: 250,
-            height: 250
-       });
-        document.getElementById("ticketModal").hidden = false;
-
-    } catch (error) {
-        alert(error.message);
-    }
-});
-
-card.appendChild(ticketButton);
+            card.appendChild(ticketButton);
 
 
             bookingsList.appendChild(card);
@@ -593,3 +516,290 @@ document.getElementById("downloadTicketButton")
     button.textContent = "Download Ticket PDF";
 }
     });
+
+// Open Electronic Reservation Ticket modal by booking ID
+async function openTicketModal(bookingId) {
+    try {
+        const response = await fetch(
+            `${API_URL}/bookings/${bookingId}/ticket`
+        );
+
+        const ticket = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                ticket.message || "Unable to load ticket"
+            );
+        }
+
+        const ticketDetails = document.getElementById("ticketDetails");
+
+        const bookingReference =
+            `RBS-${String(ticket.bookingId).padStart(6, "0")}`;
+
+        const journeyDate = new Date(ticket.journeyDate);
+
+        const formattedJourneyDate = new Intl.DateTimeFormat("en-IN", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+        }).format(journeyDate);
+
+        ticketDetails.innerHTML = `
+    <h3>Booking Reference: ${bookingReference}</h3>
+
+    <p><strong>Booking ID:</strong> ${ticket.bookingId}</p>
+    <p><strong>Passenger:</strong> ${ticket.passengerName}</p>
+    <p><strong>Email:</strong> ${ticket.passengerEmail}</p>
+
+    <hr>
+
+    <p><strong>Train:</strong> ${ticket.trainName}</p>
+    <p><strong>Train Number:</strong> ${ticket.trainNumber}</p>
+    <p><strong>Route:</strong> ${ticket.source} to ${ticket.destination}</p>
+    <p><strong>Journey Date:</strong> ${formattedJourneyDate}</p>
+
+    <hr>
+
+    <p><strong>Class:</strong> ${ticket.seatClass}</p>
+    <p><strong>Seats:</strong> ${ticket.numberOfSeats}</p>
+    <p><strong>Total Amount:</strong> ₹${ticket.totalAmount}</p>
+    <p><strong>Status:</strong> ${ticket.bookingStatus}</p>
+`;
+
+        const qrContainer = document.getElementById("ticketQrCode");
+        qrContainer.innerHTML = "";
+
+        const qrData =
+            "Booking: " + bookingReference + "\n" +
+            "Passenger: " + ticket.passengerName + "\n" +
+            "Train: " + ticket.trainNumber + " - " + ticket.trainName + "\n" +
+            "Route: " + ticket.source + " to " + ticket.destination + "\n" +
+            "Date: " + formattedJourneyDate + "\n" +
+            "Seats: " + ticket.numberOfSeats + "\n" +
+            "Amount: Rs. " + ticket.totalAmount + "\n" +
+            "Status: " + ticket.bookingStatus;
+
+        new QRCode(qrContainer, {
+            text: qrData,
+            width: 250,
+            height: 250
+        });
+        document.getElementById("ticketModal").hidden = false;
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// ---------------- AI Chatbot Widget ----------------
+const chatbotToggle = document.getElementById("chatbotToggle");
+const chatbotWindow = document.getElementById("chatbotWindow");
+const chatbotClose = document.getElementById("chatbotClose");
+const chatbotMessages = document.getElementById("chatbotMessages");
+const chatbotForm = document.getElementById("chatbotForm");
+const chatbotInput = document.getElementById("chatbotInput");
+const chatbotSendBtn = document.getElementById("chatbotSendBtn");
+const chatbotModeBadge = document.getElementById("chatbotModeBadge");
+const chatbotSuggestions = document.getElementById("chatbotSuggestions");
+
+const chatHistory = [];
+let chatbotInitialized = false;
+
+async function initChatbotStatus() {
+    try {
+        const res = await fetch(`${API_URL}/chat/status`);
+        if (res.ok) {
+            const data = await res.json();
+            chatbotModeBadge.textContent = data.geminiConfigured
+                ? "Gemini AI"
+                : "Smart Assistant";
+        }
+    } catch (err) {
+        console.warn("Unable to check chatbot status:", err);
+    }
+}
+
+function formatChatText(text) {
+    const escaped = String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    return escaped
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\n/g, "<br>");
+}
+
+function appendChatMessage(role, text, action) {
+    const bubble = document.createElement("div");
+    bubble.className = `chat-msg ${role}`;
+
+    const content = document.createElement("div");
+    content.innerHTML = formatChatText(text);
+    bubble.appendChild(content);
+
+    if (role === "assistant" && action && action.type && action.type !== "NONE") {
+        const actionBtn = document.createElement("button");
+        actionBtn.type = "button";
+        actionBtn.className = "chat-action-btn";
+        actionBtn.textContent = action.label || "Apply";
+        actionBtn.addEventListener("click", () => executeChatAction(action));
+        bubble.appendChild(document.createElement("br"));
+        bubble.appendChild(actionBtn);
+    }
+
+    chatbotMessages.appendChild(bubble);
+    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    return bubble;
+}
+
+async function executeChatAction(action) {
+    switch (action.type) {
+        case "PREFILL_BOOKING": {
+            if (action.trainId) {
+                trainSelect.value = String(action.trainId);
+            }
+            if (action.seatClass) {
+                document.getElementById("seatClass").value = action.seatClass;
+            }
+            if (action.numberOfSeats) {
+                document.getElementById("numberOfSeats").value = String(action.numberOfSeats);
+            }
+            if (action.journeyDate) {
+                document.getElementById("journeyDate").value = action.journeyDate;
+            }
+            document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
+            break;
+        }
+        case "SHOW_BOOKINGS": {
+            if (loggedInUserId !== null) {
+                await loadMyBookings(loggedInUserId);
+            }
+            document.getElementById("myBookings").scrollIntoView({ behavior: "smooth" });
+            break;
+        }
+        case "VIEW_TICKET": {
+            if (action.bookingId) {
+                await openTicketModal(action.bookingId);
+            }
+            break;
+        }
+        case "CANCEL_BOOKING": {
+            if (loggedInUserId === null || !action.bookingId) {
+                appendChatMessage("assistant", "Please log in first to cancel a booking.", null);
+                return;
+            }
+            const confirmed = confirm(`Cancel Booking #${action.bookingId}?`);
+            if (!confirmed) {
+                return;
+            }
+            try {
+                const res = await fetch(
+                    `${API_URL}/bookings/cancel/${action.bookingId}/${loggedInUserId}`,
+                    { method: "PUT" }
+                );
+                const result = await res.json();
+                if (!res.ok) {
+                    throw new Error(result.message || "Cancellation failed");
+                }
+                await loadMyBookings(loggedInUserId);
+                await loadTrains();
+                appendChatMessage(
+                    "assistant",
+                    `Booking **#${action.bookingId}** has been cancelled and seats were restored.`,
+                    null
+                );
+            } catch (err) {
+                appendChatMessage("assistant", err.message, null);
+            }
+            break;
+        }
+    }
+}
+
+async function sendChatMessage(rawText) {
+    const message = rawText.trim();
+    if (!message) {
+        return;
+    }
+
+    appendChatMessage("user", message, null);
+    const historySnapshot = chatHistory.slice(-8);
+    chatHistory.push({ role: "user", text: message });
+    chatbotInput.value = "";
+    chatbotSendBtn.disabled = true;
+
+    const typingBubble = appendChatMessage("assistant", "Thinking...", null);
+
+    try {
+        const response = await fetch(`${API_URL}/chat`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message,
+                userId: loggedInUserId,
+                history: historySnapshot
+            })
+        });
+
+        const data = await response.json();
+        typingBubble.remove();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Chat request failed");
+        }
+
+        if (data.mode === "GEMINI_AI") {
+            chatbotModeBadge.textContent = "Gemini AI";
+        }
+
+        appendChatMessage("assistant", data.reply, data.action);
+        chatHistory.push({ role: "assistant", text: data.reply });
+    } catch (error) {
+        typingBubble.remove();
+        appendChatMessage("assistant", "Sorry, I couldn't reach the assistant right now: " + error.message, null);
+    } finally {
+        chatbotSendBtn.disabled = false;
+        chatbotInput.focus();
+    }
+}
+
+chatbotToggle.addEventListener("click", function() {
+    const willOpen = chatbotWindow.hidden;
+    chatbotWindow.hidden = !willOpen;
+    if (willOpen) {
+        if (!chatbotInitialized) {
+            chatbotInitialized = true;
+            initChatbotStatus();
+            appendChatMessage(
+                "assistant",
+                "Hi! I'm your Railway AI Assistant. Ask me to search trains, check seat availability, calculate fares, or help with your bookings and tickets.",
+                null
+            );
+        }
+        chatbotInput.focus();
+    }
+});
+
+chatbotClose.addEventListener("click", function() {
+    chatbotWindow.hidden = true;
+});
+
+chatbotForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+    sendChatMessage(chatbotInput.value);
+});
+
+chatbotSuggestions.addEventListener("click", function(event) {
+    const btn = event.target.closest(".chip-btn");
+    if (btn && btn.dataset.prompt) {
+        sendChatMessage(btn.dataset.prompt);
+    }
+});

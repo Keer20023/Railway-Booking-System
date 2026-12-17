@@ -165,6 +165,38 @@
     </div>
 
 </div>
+
+    <!-- AI Chatbot Widget -->
+    <div class="chatbot-container" id="chatbotContainer">
+        <button type="button" class="chatbot-toggle" id="chatbotToggle" aria-label="Open Railway AI Assistant">
+            AI Assistant
+        </button>
+
+        <div class="chatbot-window" id="chatbotWindow" hidden>
+            <div class="chatbot-header">
+                <div>
+                    <strong>Railway AI Assistant</strong>
+                    <span class="chatbot-badge" id="chatbotModeBadge">Smart Assistant</span>
+                </div>
+                <button type="button" class="chatbot-close" id="chatbotClose" aria-label="Close chat">&times;</button>
+            </div>
+
+            <div class="chatbot-messages" id="chatbotMessages"></div>
+
+            <div class="chatbot-suggestions" id="chatbotSuggestions">
+                <button type="button" class="chip-btn" data-prompt="Show all trains">Show all trains</button>
+                <button type="button" class="chip-btn" data-prompt="What are the ticket fares?">Ticket fares</button>
+                <button type="button" class="chip-btn" data-prompt="Show my bookings">My bookings</button>
+                <button type="button" class="chip-btn" data-prompt="How do I cancel a booking?">Cancel help</button>
+            </div>
+
+            <form class="chatbot-form" id="chatbotForm">
+                <input type="text" id="chatbotInput" placeholder="Ask about trains, fares, bookings..." autocomplete="off" required>
+                <button type="submit" id="chatbotSendBtn">Send</button>
+            </form>
+        </div>
+    </div>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="app.js"></script>
